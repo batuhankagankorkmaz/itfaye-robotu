@@ -1,0 +1,45 @@
+İTFAİYE ROBOTU MODÜLER BAĞLANTI ŞEMASI 
+================================================
+
+1. GENEL GÜÇ VE TOPRAKLAMA
+------------------------------------------------
+* 12V Güç Kaynağı (Piller):
+  - (+) Kutupları -> L298N'in "+12V" terminaline.
+  - (-) Kutupları -> L298N'in "GND" terminaline. 
+
+* Sistem Topraklaması (ORTAK GND):
+  - L298N'in "GND" terminalinden -> ESP32 "GND" pinine.
+  - L298N'in "GND" terminalinden -> Sürüş Arduinosu "GND" pinine.
+  - L298N'in "GND" terminalinden -> İtfaiye Arduinosu "GND" pinine.
+  - Alev Sensörü ve Rölenin "GND" uçları da buraya bağlanır.
+
+2. DİRENÇ KÖPRÜSÜ - ESP32'DEN ARDUINO'YA VERİ AKIŞI
+------------------------------------------------
+(ESP32'nin 3.3V seviyesini, Arduino'nun 5V girişine güvenli aktarmak için)
+- 1 KΩ Direnç: Bir ucunu ESP32 TX2 (GPIO17) pinine bağla.
+- 2.2 KΩ Direnç: Bir ucunu 1 KΩ direncin boşta kalan ucuyla birleştir. Diğer ucunu ORTAK GND'ye bağla.
+- Çıkış Noktası: Bu iki direncin birleştiği tam orta noktadan çıkan kabloyu alıp Sürüş Arduinosu PİN 2 (RX) pinine bağla.
+
+3. MİKRODENETLEYİCİ: ESP32 KÖPRÜ KARTI (Dabble Bağlantısı)
+------------------------------------------------
+* GND -> ORTAK TOPRAK (GND)
+* TX2 (GPIO17) -> Sürüş Arduinosu PİN 2 (RX) (Yukarıdaki direnç köprüsü üzerinden!)
+* RX2 (GPIO16) -> Sürüş Arduinosu PİN 3 (TX)
+
+4. MİKRODENETLEYİCİ: SÜRÜŞ ARDUINOSU (Motor Kontrolü)
+------------------------------------------------
+* PİN 2 (RX) -> Direnç Köprüsü Çıkışı
+* PİN 3 (TX) -> ESP32 RX2 (GPIO16)
+* GND -> ORTAK TOPRAK (GND)
+* PİN 7 -> L298N IN1 (Sol Ön Motor A)
+* PİN 6 -> L298N IN2 (Sol Ön Motor B)
+* PİN 4 -> L298N IN3 (Sağ Arka Motor A)
+* PİN 5 -> L298N IN4 (Sağ Arka Motor B)
+
+5. MİKRODENETLEYİCİ: İTFAİYE ARDUINOSU (Sensör ve Su Pompası)
+------------------------------------------------
+* A0 (Analog) -> Alev Sensörü "Signal/Out" Pini
+* PİN 8 -> Röle "IN" Pini (Tetikleme)
+* GND -> ORTAK TOPRAK (GND)
+* 5V (Arduino) -> Alev Sensörü "VCC" Pini
+* 5V (Arduino) -> Röle "VCC" Pini
